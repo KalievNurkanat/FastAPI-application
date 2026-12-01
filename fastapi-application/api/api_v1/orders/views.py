@@ -36,12 +36,12 @@ async def get_orders(
 async def create_order(
     session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
     order: CreateOrder,
-    client_id: User = Depends(get_active_current_auth_user)
+    client_id: Annotated[User, Depends(get_active_current_auth_user)]
 ) -> CreateOrder:
     return await crud.create_order(
         session, 
         order,
-        client_id
+        client_id.id
     )
 
 
@@ -52,10 +52,10 @@ async def put_order(
     put_order: UpdateOrder,
 ) -> sch_order:
     return await crud.put_order(
-            session, 
-            order,
-            put_order
-        )
+        session, 
+        order,
+        put_order
+    )
     
 
 @router.patch("/partial-update", response_model=UpdateOrder)

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 
 class BaseOrder(BaseModel):
@@ -31,7 +31,7 @@ class SetProductForOrder(BaseModel):
     product: ProductID
 
 
-class UpdateOrder(BaseOrder):
+class UpdateOrder(CreateOrder):
     pass
 
 

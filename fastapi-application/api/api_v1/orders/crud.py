@@ -1,10 +1,6 @@
-from typing import Annotated
-
 from core.models.association_tables import OrderProduct
-from core.models.db_helper import db_helper
 from core.models.orders import Order
 from core.models.users import User
-from fastapi import Depends
 from sqlalchemy import Result, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -20,7 +16,7 @@ from api.api_v1.products.dependencies import get_product_by_id
 
 
 async def get_orders(
-    session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
+    session: AsyncSession,
     client_id: User
 ) -> list[sch_order]:
     stmt = select(Order).where(
@@ -34,7 +30,7 @@ async def get_orders(
 
 
 async def create_order(
-    session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
+    session: AsyncSession,
     order: CreateOrder,
     client_id: User
 ) -> CreateOrder:
@@ -49,13 +45,17 @@ async def create_order(
             session, 
             item.product.id
         )
-        if product is not None:
-            order_in.product_details.append(
-                OrderProduct(
-                    product=product,
-                    count=item.count
-                )
+        if product.count < item.count:
+            raise ValueError("Not enough products")
+        
+        order_in.product_details.append(
+            OrderProduct(
+                product=product,
+                count=item.count
             )
+        )
+        product.count -= item.count
+
     await session.commit()
     stmt = (
         select(Order)
@@ -68,7 +68,7 @@ async def create_order(
     
 
 async def put_order(
-        session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
+        session: AsyncSession,
         order: sch_order,
         put_order: UpdateOrder,
 ) -> sch_order:
@@ -80,7 +80,7 @@ async def put_order(
 
 
 async def patch_order(
-        session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
+        session: AsyncSession,
         order: sch_order,
         patch_order: UpdateOrder,
 ) -> sch_order:
@@ -92,7 +92,7 @@ async def patch_order(
 
 
 async def delete_order(
-        session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
+        session: AsyncSession,
         order: sch_order
 ) -> str:
     session.delete(order)
