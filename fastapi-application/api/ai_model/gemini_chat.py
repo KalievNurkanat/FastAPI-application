@@ -1,7 +1,5 @@
-from auth.dependencies import get_active_current_auth_user
 from core.config import settings
 from core.models.users import User
-from fastapi import Depends
 from google import genai
 from google.genai import types
 

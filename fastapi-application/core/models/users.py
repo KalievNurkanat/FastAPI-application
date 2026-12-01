@@ -1,3 +1,4 @@
+from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 
 from core.models import Base
@@ -16,4 +17,9 @@ class User(Base):
     )
     is_active: Mapped[bool] = mapped_column(
         default=True
+    )
+    order_id: Mapped[int | None] = mapped_column(
+        ForeignKey("orders.id"),
+        nullable=True,
+        default=None
     )

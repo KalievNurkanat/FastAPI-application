@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, func
+from sqlalchemy import DateTime, ForeignKey, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.models import Base
@@ -18,6 +18,9 @@ class Order(Base):
         default=datetime.now(timezone.utc)
     )
     promocode: Mapped[str | None]
+    client_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id")
+    )
     products: Mapped[list["Product"]] = relationship(
         secondary="order_product_association",
         back_populates="orders",

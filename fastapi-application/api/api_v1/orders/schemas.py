@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 class BaseOrder(BaseModel):
     promocode: str | None = None
     created_at: datetime | None
-
+    
 
 class Order(BaseOrder):
     id: int

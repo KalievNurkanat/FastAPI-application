@@ -18,10 +18,7 @@ log = logging.getLogger(__name__)
 
 type CallNext = Callable[[Request], Awaitable[Response]]
 
-AllowOrigins = [
-    "http://localhost:8000",
-    "http://localhost"
-]
+AllowOrigins = ["*"]
 
 app = FastAPI()
 

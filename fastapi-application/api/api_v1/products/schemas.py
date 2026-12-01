@@ -14,6 +14,10 @@ class BaseProduct(BaseModel):
     price: float = Field(
         gt=0,
     )
+    count: int = Field(
+        gt=0,
+        le=10000
+    )
     description: str = Field(
         max_length=250
     )

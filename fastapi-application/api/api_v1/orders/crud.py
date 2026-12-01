@@ -3,6 +3,7 @@ from typing import Annotated
 from core.models.association_tables import OrderProduct
 from core.models.db_helper import db_helper
 from core.models.orders import Order
+from core.models.users import User
 from fastapi import Depends
 from sqlalchemy import Result, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -19,21 +20,28 @@ from api.api_v1.products.dependencies import get_product_by_id
 
 
 async def get_orders(
-        session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
+    session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
+    client_id: User
 ) -> list[sch_order]:
-    stmt = select(Order).order_by(Order.id)
+    stmt = select(Order).where(
+        Order.client_id==client_id.id
+    ).order_by(
+        Order.id
+    )
     result: Result = await session.execute(stmt)
     orders = result.scalars().all()
     return orders
 
 
 async def create_order(
-        session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
-        order: CreateOrder
+    session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
+    order: CreateOrder,
+    client_id: User
 ) -> CreateOrder:
     order_in = Order(
         promocode=order.promocode,
-        created_at=order.created_at
+        created_at=order.created_at,
+        client_id=client_id
     )
     session.add(order_in)
     for item in order.product_details:
@@ -43,11 +51,11 @@ async def create_order(
         )
         if product is not None:
             order_in.product_details.append(
-                    OrderProduct(
-                        product=product,
-                        count=item.count
-                    )
+                OrderProduct(
+                    product=product,
+                    count=item.count
                 )
+            )
     await session.commit()
     stmt = (
         select(Order)

@@ -20,8 +20,11 @@ class Product(Base):
     description: Mapped[str] = mapped_column(
         String(250)
     )
-    category_id: Mapped[int] = mapped_column(
-        ForeignKey("categories.id")
+    count: Mapped[int]
+    category_id: Mapped[int | None] = mapped_column(
+        ForeignKey("categories.id"),
+        nullable=True,
+        default=None
     )
     register_date: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
@@ -40,12 +43,16 @@ class Product(Base):
     order_details: Mapped[list["OrderProduct"]] = relationship(
             back_populates="product",
             overlaps="orders, products"
-        )
+    )
 
     __table_args__ = (
         CheckConstraint(
             "price > 0", 
             name="price"
         ),
+        CheckConstraint(
+            "count <= 10000 and count >= 0",
+            name="count"
+        )
     )
 
