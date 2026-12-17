@@ -14,11 +14,11 @@ if TYPE_CHECKING:
 
 class Product(Base):
     title: Mapped[str] = mapped_column(
-        String(55)
+        String(255)
     )
     price: Mapped[float]
     description: Mapped[str] = mapped_column(
-        String(250)
+        String(255)
     )
     count: Mapped[int]
     category_id: Mapped[int | None] = mapped_column(
@@ -35,14 +35,28 @@ class Product(Base):
         back_populates="products",
         overlaps="products, category"
     )
+    images: Mapped[list["Image"]] = relationship(
+        back_populates="product",
+        overlaps="images, product"
+    )
     orders: Mapped[list["Order"]] = relationship(
         secondary="order_product_association",
         back_populates="products",
         overlaps="product_details"
     )
     order_details: Mapped[list["OrderProduct"]] = relationship(
-            back_populates="product",
-            overlaps="orders, products"
+        back_populates="product",
+        overlaps="orders, products"
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        default=lambda: datetime.now(timezone.utc)
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(timezone.utc),
     )
 
     __table_args__ = (
@@ -56,3 +70,14 @@ class Product(Base):
         )
     )
 
+
+class Image(Base):
+    image_path: Mapped[str]
+    product_id: Mapped[int | None] = mapped_column(
+        ForeignKey("products.id"),
+        default=None
+    )
+    product: Mapped["Product"] = relationship(
+        back_populates="images",
+        overlaps="images, product"
+    )

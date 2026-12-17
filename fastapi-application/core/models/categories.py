@@ -15,6 +15,6 @@ class Category(Base):
         String(55)
     )
     products: Mapped[list["Product"]] = relationship(
-            back_populates="category",
-            overlaps="product, category"
-        )
+        back_populates="category",
+        overlaps="product, category"
+    )
