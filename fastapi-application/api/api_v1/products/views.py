@@ -8,10 +8,9 @@ from api.api_v1.products import crud
 from api.api_v1.products.dependencies import get_product_by_id
 from api.api_v1.products.schemas import (
     CreateProduct,
+    ProductByID,
     UpdateProduct,
-)
-from api.api_v1.products.schemas import (
-    Product as sch_product,
+    UpdatePartialProduct
 )
 
 router = APIRouter(
@@ -19,10 +18,10 @@ router = APIRouter(
 )
 
 
-@router.get("/", response_model=list[sch_product])
+@router.get("/", response_model=list[ProductByID])
 async def get_products(
         session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
-) -> list[sch_product]:
+) -> list[ProductByID]:
     return await crud.get_products(
         session
     )
@@ -42,9 +41,9 @@ async def create_product(
 @router.put("/update", response_model=UpdateProduct)
 async def put_product(
         session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
-        product: Annotated[sch_product, Depends(get_product_by_id)],
+        product: Annotated[ProductByID, Depends(get_product_by_id)],
         put_product: UpdateProduct,
-) -> sch_product:
+) -> ProductByID:
     return await crud.put_product(
             session, 
             product,
@@ -52,12 +51,12 @@ async def put_product(
         )
     
 
-@router.patch("/partial-update", response_model=UpdateProduct)
+@router.patch("/partial-update", response_model=UpdatePartialProduct)
 async def patch_product(
         session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
-        product: Annotated[sch_product, Depends(get_product_by_id)],
-        patch_product: UpdateProduct,
-) -> sch_product:
+        product: Annotated[ProductByID, Depends(get_product_by_id)],
+        patch_product: UpdatePartialProduct,
+) -> ProductByID:
     return await crud.patch_product(
         session,
         product,
@@ -68,7 +67,7 @@ async def patch_product(
 @router.delete("/delete", status_code=404)
 async def delete_product(
         session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
-        product: Annotated[sch_product, Depends(get_product_by_id)],
+        product: Annotated[ProductByID, Depends(get_product_by_id)],
 ) -> str:
     return await crud.delete_product(
         session,

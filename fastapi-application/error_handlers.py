@@ -17,6 +17,10 @@ def register_error_handlers(
         request: Request,
         exc: RequestValidationError
     ) -> JSONResponse:
+        log.error(
+            "Unhandled request error",
+            exc_info=exc
+        )
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             content={
@@ -56,6 +60,18 @@ def register_error_handlers(
             content={
                 "message": "The problems with service occured. Please try again or later"
             },
+        )
+    from sqlalchemy.exc import IntegrityError
+
+    @app.exception_handler(IntegrityError)
+    async def integrity_error_handler(request, exc):
+        log.error(
+            "Integrity issues occured",
+            exc_info=exc
+        )
+        return JSONResponse(
+            status_code=409, 
+            content={"message": "Conflict"}
         )
         
         

@@ -16,9 +16,9 @@ http_bearer = HTTPBearer()
 
 
 async def validate_auth_user(
-        session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
-        username: str = Form(),
-        password: str = Form()
+    session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
+    username: str = Form(),
+    password: str = Form()
 ):
     error_handler = HTTPException(
         status_code=401,
@@ -35,6 +35,9 @@ async def validate_auth_user(
         hashed_password=result.password 
     ):
         raise error_handler
+    
+    if not result.is_active:
+        raise HTTPException(status_code=403, detail="User is inactive")
 
     return result
 

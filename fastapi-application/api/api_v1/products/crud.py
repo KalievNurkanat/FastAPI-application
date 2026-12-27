@@ -13,6 +13,7 @@ from api.api_v1.products.schemas import (
     ProductByID,
     UpdateImage,
     UpdateProduct,
+    UpdatePartialProduct
 )
 
 # ----------------------- Products --------------------------------
@@ -55,7 +56,7 @@ async def put_product(
 async def patch_product(
     session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
     product: ProductByID,
-    patch_product: UpdateProduct,
+    patch_product: UpdatePartialProduct,
 ) -> ProductByID:
     for key, value in patch_product.model_dump(exclude_unset=True).items():
         setattr(product, key, value)
@@ -68,8 +69,8 @@ async def delete_product(
     session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
     product: ProductByID
 ) -> str:
-    session.delete(product)
-    session.commit()
+    await session.delete(product)
+    await session.commit()
     return "The product successfully deleted"
 
 

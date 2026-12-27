@@ -28,7 +28,7 @@ async def get_orders(
 ) -> list[sch_order]:
     return await crud.get_orders(
         session,
-        client_id
+        client_id.id
     )
 
 
@@ -45,41 +45,41 @@ async def create_order(
     )
 
 
-@router.put("/update", response_model=UpdateOrder)
-async def put_order(
-    session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
-    order: Annotated[sch_order, Depends(get_order_by_id)],
-    put_order: UpdateOrder,
-) -> sch_order:
-    return await crud.put_order(
-        session, 
-        order,
-        put_order
-    )
+# @router.put("/update", response_model=UpdateOrder)
+# async def put_order(
+#     session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
+#     order: Annotated[sch_order, Depends(get_order_by_id)],
+#     put_order: UpdateOrder,
+# ) -> sch_order:
+#     return await crud.put_order(
+#         session, 
+#         order,
+#         put_order
+#     )
     
 
-@router.patch("/partial-update", response_model=UpdateOrder)
-async def patch_order(
-    session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
-    order: Annotated[sch_order, Depends(get_order_by_id)],
-    patch_order: UpdateOrder,
-) -> sch_order:
-    return await crud.patch_order(
-        session,
-        order,
-        patch_order
-    )
+# @router.patch("/partial-update", response_model=UpdateOrder)
+# async def patch_order(
+#     session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
+#     order: Annotated[sch_order, Depends(get_order_by_id)],
+#     patch_order: UpdateOrder,
+# ) -> sch_order:
+#     return await crud.patch_order(
+#         session,
+#         order,
+#         patch_order
+#     )
 
 
-@router.delete("/delete", status_code=404)
-async def delete_order(
-    session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
-    order: Annotated[sch_order, Depends(get_order_by_id)],
-) -> str:
-    return await crud.delete_order(
-        session,
-        order
-    )
+# @router.delete("/delete", status_code=404)
+# async def delete_order(
+#     session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
+#     order: Annotated[sch_order, Depends(get_order_by_id)],
+# ) -> str:
+#     return await crud.delete_order(
+#         session,
+#         order
+#     )
 
 
 

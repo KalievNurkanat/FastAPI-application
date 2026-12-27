@@ -64,7 +64,7 @@ async def delete_category(
         session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
         category: sch_category
 ) -> str:
-    session.delete(category)
-    session.commit()
+    await session.delete(category)
+    await session.commit()
     return "The category successfully deleted"
 

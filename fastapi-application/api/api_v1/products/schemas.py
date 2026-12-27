@@ -6,7 +6,7 @@ class BaseProduct(BaseModel):
         strict=True,
     )
     title: str = Field(
-        max_length=55
+        max_length=255
     )
     price: float = Field(
         gt=0,
@@ -16,10 +16,9 @@ class BaseProduct(BaseModel):
         le=10000
     )
     description: str = Field(
-        max_length=250
+        max_length=255
     )
-    category_id: int
-    images_id: list[int]
+    category_id: int | None = None
 
 
 class ProductByID(BaseProduct):
@@ -31,9 +30,18 @@ class ReadProduct(BaseProduct):
 class CreateProduct(BaseProduct):
     pass
 
+class UpdatePartialProduct(BaseModel):
+    model_config = ConfigDict(strict=True)
+
+    title: str = Field(default=None, max_length=255)
+    price: float = Field(default=None, gt=0)
+    count: int = Field(default=None, gt=0, le=10000)
+    description: str = Field(default=None, max_length=255)
+    category_id: int = Field(default=None)
+
+
 class UpdateProduct(BaseProduct):
     pass
-
 
 class BaseImage(BaseModel):
     image_path: str
