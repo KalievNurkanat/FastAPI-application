@@ -10,8 +10,9 @@ class BaseOrder(BaseModel):
     created_at: datetime | None
     
 
-class Order(BaseOrder):
+class OrderByID(BaseOrder):
     id: int
+    product_details: list[SetProductForOrder]
 
 
 class ReadOrder(BaseOrder):
@@ -22,13 +23,13 @@ class CreateOrder(BaseOrder):
     product_details: list[SetProductForOrder]
     
 
-class ProductID(BaseModel):
+class ProductByID(BaseModel):
     id: int
 
 
 class SetProductForOrder(BaseModel):
     count: int = Field(gt=0)
-    product: ProductID
+    product: ProductByID
 
 
 class UpdateOrder(CreateOrder):

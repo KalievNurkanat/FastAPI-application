@@ -4,13 +4,13 @@ from google import genai
 from google.genai import types
 
 from api.ai_model.chat_needs import create_message, get_messages
-from api.ai_model.pydantic import AIChatResponse, UserRequest
-from api.ai_model.tool_calling import get_product
+from api.ai_model.pydantic import AIChatResponse
+from api.ai_model.tool_calling import get_orders_tool_for_user, get_products
 
 client = genai.Client(api_key=settings.gemini.api_key)
 
 async def gemini_chat(
-    request: UserRequest,
+    request: str,
     user: User,
 ) -> AIChatResponse:
     history_db = await get_messages(user=user)
@@ -26,7 +26,7 @@ async def gemini_chat(
     chat = client.aio.chats.create(
         model="gemini-3.5-flash-lite",
         config=types.GenerateContentConfig(  
-            tools=[get_product],
+            tools=[get_products, get_orders_tool_for_user(user.id)],
         ),
         history=history
     )

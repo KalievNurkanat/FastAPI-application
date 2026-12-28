@@ -1,5 +1,23 @@
 from pydantic import BaseModel, ConfigDict, Field
 
+# ------- image shemas -----------
+
+class BaseImage(BaseModel):
+    image_path: str
+    product_id: int
+
+class ImageByID(BaseImage):
+    id: int
+
+class CreateImage(BaseImage):
+    pass
+
+class UpdateImage(BaseImage):
+    pass
+
+
+
+# ------- product shemas -----------
 
 class BaseProduct(BaseModel):
     model_config = ConfigDict(
@@ -23,6 +41,7 @@ class BaseProduct(BaseModel):
 
 class ProductByID(BaseProduct):
     id: int
+    images: list[ImageByID]
 
 class ReadProduct(BaseProduct):
     pass
@@ -42,23 +61,6 @@ class UpdatePartialProduct(BaseModel):
 
 class UpdateProduct(BaseProduct):
     pass
-
-class BaseImage(BaseModel):
-    image_path: str
-    product_id: int
-
-class ImageByID(BaseImage):
-    id: int
-
-class CreateImage(BaseImage):
-    pass
-
-class UpdateImage(BaseImage):
-    pass
-
-class ReadImage(BaseImage):
-    pass
-
 
 
 

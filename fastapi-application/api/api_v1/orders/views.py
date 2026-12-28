@@ -10,10 +10,8 @@ from api.api_v1.orders import crud
 from api.api_v1.orders.dependencies import get_order_by_id
 from api.api_v1.orders.schemas import (
     CreateOrder,
+    OrderByID,
     UpdateOrder,
-)
-from api.api_v1.orders.schemas import (
-    Order as sch_order,
 )
 
 router = APIRouter(
@@ -21,11 +19,11 @@ router = APIRouter(
 )
 
 
-@router.get("/", response_model=list[sch_order])
+@router.get("/", response_model=list[OrderByID])
 async def get_orders(
     session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
     client_id: User = Depends(get_active_current_auth_user)
-) -> list[sch_order]:
+) -> list[OrderByID]:
     return await crud.get_orders(
         session,
         client_id.id
@@ -48,7 +46,7 @@ async def create_order(
 # @router.put("/update", response_model=UpdateOrder)
 # async def put_order(
 #     session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
-#     order: Annotated[sch_order, Depends(get_order_by_id)],
+#     order: Annotated[OrderByID, Depends(get_order_by_id)],
 #     put_order: UpdateOrder,
 # ) -> sch_order:
 #     return await crud.put_order(

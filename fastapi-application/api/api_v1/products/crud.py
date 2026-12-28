@@ -5,6 +5,7 @@ from core.models.products import Image, Product
 from fastapi import Depends
 from sqlalchemy import Result, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from api.api_v1.products.schemas import (
     CreateImage,
@@ -12,8 +13,8 @@ from api.api_v1.products.schemas import (
     ImageByID,
     ProductByID,
     UpdateImage,
+    UpdatePartialProduct,
     UpdateProduct,
-    UpdatePartialProduct
 )
 
 # ----------------------- Products --------------------------------
@@ -21,7 +22,7 @@ from api.api_v1.products.schemas import (
 async def get_products(
     session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
 ) -> list[ProductByID]:
-    stmt = select(Product).order_by(Product.id)
+    stmt = select(Product).options(selectinload(Product.images))
     result: Result = await session.execute(stmt)
     products = result.scalars().all()
     return products
@@ -88,7 +89,7 @@ async def create_image(
     session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
     image: CreateImage,
 ) -> CreateImage:
-    image_in = image(**image.model_dump())
+    image_in = Image(**image.model_dump())
 
     session.add(image_in)
 
