@@ -5,11 +5,11 @@ from sqlalchemy import Result, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from api.api_v1.orders.dependencies import get_product_for_order
 from api.api_v1.orders.schemas import (
     CreateOrder,
     OrderByID,
 )
-from api.api_v1.products.dependencies import get_product_by_id
 
 
 async def get_orders(
@@ -31,25 +31,26 @@ async def create_order(
     order: CreateOrder,
     client_id: int,
 ) -> OrderByID:
-    for item in order.product_details:
-        product = await get_product_by_id(session, item.product.id)
-        if item.count <= 0:
-            raise HTTPException(status_code=422, detail="Count must be positive")
-        if product.count < item.count:
-            raise HTTPException(status_code=400, detail="Not enough products")
-        product.count -= item.count
-
     order_in = Order(
         promocode=order.promocode,
         created_at=order.created_at,
         client_id=client_id,
     )
-    order_in.product_details.append(
-        OrderProduct(
-            product=product,
-            count=item.count
+
+    for item in order.product_details:
+        if item.count <= 0:
+            raise HTTPException(status_code=422, detail="Count must be positive")
+        product = await get_product_for_order(session, item.product.id)
+        if product.count < item.count:
+            raise HTTPException(status_code=400, detail="Not enough products")
+        product.count -= item.count
+        order_in.product_details.append(
+            OrderProduct(
+                product=product,
+                count=item.count
+            )
         )
-    )
+        
     session.add(order_in)
     await session.commit()
 
@@ -58,7 +59,8 @@ async def create_order(
         .where(Order.id == order_in.id)
         .options(selectinload(Order.product_details).selectinload(OrderProduct.product))
     )
-    return await session.scalar(stmt)
+    result = await session.scalar(stmt)
+    return result
     
 
 # async def put_order(

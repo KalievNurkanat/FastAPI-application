@@ -9,6 +9,7 @@ from core.models import Base
 if TYPE_CHECKING:
     from core.models.association_tables import OrderProduct
     from core.models.products import Product
+    from core.models.users import User
 
 
 class Order(Base):
@@ -25,6 +26,10 @@ class Order(Base):
     promocode: Mapped[str | None]
     client_id: Mapped[int] = mapped_column(
         ForeignKey("users.id")
+    )
+    client: Mapped["User"] = relationship(
+        back_populates="orders",
+        overlaps="client, orders"
     )
     products: Mapped[list["Product"]] = relationship(
         secondary="order_product_association",

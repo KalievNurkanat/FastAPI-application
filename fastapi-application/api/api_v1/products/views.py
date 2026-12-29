@@ -128,7 +128,7 @@ async def patch_Image(
 @router.delete("/delete-image", status_code=404)
 async def delete_image(
     session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
-    image: Annotated[ImageByID, Depends(get_product_by_id)],
+    image: Annotated[ImageByID, Depends(get_image_by_id)],
 ) -> str:
     return await crud.delete_image(
         session,

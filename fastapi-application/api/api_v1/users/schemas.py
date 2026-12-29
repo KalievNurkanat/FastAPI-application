@@ -8,10 +8,21 @@ class CreateUser(BaseModel):
     email: EmailStr 
     password: str 
     is_active: bool = True
-    
 
+    
 class ReadUser(BaseModel):
     id: int
     username: str
     email: EmailStr 
     is_active: bool = True
+
+
+class ReadOrders(BaseModel):
+    id: int
+
+class ReadUserOrders(BaseModel):
+    id: int
+    username: str
+    email: EmailStr 
+    is_active: bool = True
+    orders: list[ReadOrders]

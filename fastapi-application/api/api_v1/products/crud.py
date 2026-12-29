@@ -127,7 +127,7 @@ async def delete_image(
     session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
     image: ImageByID
 ) -> str:
-    session.delete(image)
-    session.commit()
+    await session.delete(image)
+    await session.commit()
     return "The image successfully deleted"
 
